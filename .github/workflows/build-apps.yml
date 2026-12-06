@@ -1,1 +1,46 @@
+name: Build Android & TV APKs
 
+on:
+  workflow_dispatch: # 支持在 GitHub 页面上手动触发编译
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38' # 与项目要求的环境保持一致[reference:0]
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies (App)
+        working-directory: ./simple_live_app
+        run: flutter pub get
+
+      - name: Build Android APK
+        working-directory: ./simple_live_app
+        run: flutter build apk --release --split-per-abi
+
+      - name: Install dependencies (TV)
+        working-directory: ./simple_live_tv_app
+        run: flutter pub get
+
+      - name: Build Android TV APK
+        working-directory: ./simple_live_tv_app
+        run: flutter build apk --release --split-per-abi
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: simple_live_app/build/app/outputs/flutter-apk/*.apk
+
+      - name: Upload TV APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tv-apk
+          path: simple_live_tv_app/build/app/outputs/flutter-apk/*.apk
