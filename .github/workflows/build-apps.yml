@@ -1,7 +1,7 @@
 name: Build Android & TV APKs
 
 on:
-  workflow_dispatch: # 支持在 GitHub 页面上手动触发编译
+  workflow_dispatch:
 
 jobs:
   build:
@@ -10,10 +10,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 新增：配置 JDK 17，修复 Gradle 构建失败
+      - name: Setup Java (JDK 17)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.38' # 与项目要求的环境保持一致[reference:0]
+          flutter-version: '3.38'
           channel: 'stable'
           cache: true
 
